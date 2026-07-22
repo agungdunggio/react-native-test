@@ -1,0 +1,81 @@
+import { db, auth } from '../services/firebase';
+import firebase from '../services/firebase';
+
+export const SET_TODAY_STATUS = 'SET_TODAY_STATUS';
+export const SET_RECORDS = 'SET_RECORDS';
+export const SET_LOADING = 'SET_LOADING';
+
+export const setTodayStatus = (status) => ({
+  type: SET_TODAY_STATUS,
+  payload: status,
+});
+
+export const setRecords = (records) => ({
+  type: SET_RECORDS,
+  payload: records,
+});
+
+export const fetchTodayStatus = () => async (dispatch) => {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const snapshot = await db
+    .collection('attendance')
+    .where('uid', '==', uid)
+    .where('timestamp', '>=', firebase.firestore.Timestamp.fromDate(today))
+    .orderBy('timestamp', 'desc')
+    .limit(1)
+    .get();
+
+  if (!snapshot.empty) {
+    dispatch(setTodayStatus(snapshot.docs[0].data().type));
+  }
+};
+
+export const fetchRecords = () => async (dispatch) => {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+
+  dispatch({ type: SET_LOADING, payload: true });
+
+  const snapshot = await db
+    .collection('attendance')
+    .where('uid', '==', uid)
+    .orderBy('timestamp', 'desc')
+    .get();
+
+  const records = snapshot.docs.map((doc) => ({
+    docId: doc.id,
+    ...doc.data(),
+  }));
+
+  dispatch(setRecords(records));
+  dispatch({ type: SET_LOADING, payload: false });
+};
+
+export const checkIn = (location, notes) => async (dispatch) => {
+  const uid = auth.currentUser?.uid;
+  await db.collection('attendance').add({
+    uid,
+    type: 'in',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    location,
+    notes,
+  });
+  dispatch(setTodayStatus('in'));
+};
+
+export const checkOut = (location, notes) => async (dispatch) => {
+  const uid = auth.currentUser?.uid;
+  await db.collection('attendance').add({
+    uid,
+    type: 'out',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    location,
+    notes,
+  });
+  dispatch(setTodayStatus('out'));
+};

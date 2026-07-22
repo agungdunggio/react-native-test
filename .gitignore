@@ -1,0 +1,22 @@
+# Ignores specific sensitive files
+.env
+config.secrets.json
+
+# Ignores dependency folders
+node_modules/
+vendor/
+
+# Ignores build outputs and logs
+dist/
+build/
+*.log
+
+# Ignores OS-generated metadata
+.DS_Store
+Thumbs.db
+
+# Ignores claude file
+.claude
+.superpowers
+docs/superpowers/plans/
+docs/superpowers/bugs.md

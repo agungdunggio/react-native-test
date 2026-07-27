@@ -1,6 +1,8 @@
 # Ignores specific sensitive files
 .env
 config.secrets.json
+android/app/google-services.json
+ios/GoogleService-Info.plist
 
 # Ignores dependency folders
 node_modules/
@@ -20,3 +22,6 @@ Thumbs.db
 .superpowers
 docs/superpowers/plans/
 docs/superpowers/bugs.md
+.omc
+.agents/
+docs

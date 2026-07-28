@@ -23,11 +23,28 @@ const App = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((u) => {
-      setUser(u);
+    let unsubscribe = () => {};
+    // ponytail: timeout fallback — onAuthStateChanged silently never fires;
+    // drop loading so user sees Login instead of white screen
+    const t = setTimeout(() => {
+      console.warn('[firebase] auth onAuthStateChanged timed out');
       setLoading(false);
-    });
-    return unsubscribe;
+    }, 5000);
+    try {
+      unsubscribe = auth.onAuthStateChanged((u) => {
+        clearTimeout(t);
+        setUser(u);
+        setLoading(false);
+      });
+    } catch (e) {
+      clearTimeout(t);
+      console.warn('[firebase] auth init failed', e);
+      setLoading(false);
+    }
+    return () => {
+      clearTimeout(t);
+      try { unsubscribe(); } catch {}
+    };
   }, []);
 
   if (loading) return null;

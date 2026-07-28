@@ -5,7 +5,14 @@
  * @format
  */
 
+const exclusionList = require('metro-config/src/defaults/exclusionList');
+
 module.exports = {
+  resolver: {
+    // ponytail: exclude tool worktrees/docs so their package.json doesn't
+    // collide with the root haste module name. Drop if .claude moves outside repo.
+    blockList: exclusionList([/\.claude\/.*/, /docs\/.*/]),
+  },
   transformer: {
     getTransformOptions: async () => ({
       transform: {

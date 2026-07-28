@@ -41,7 +41,7 @@ const calculateOvertime = (records) => {
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();
 
-  const user = useSelector((state) => state.auth);
+  const user = useSelector((state) => state.auth.user);
 
   const records = useSelector((state) => state.attendance.records);
 
@@ -54,7 +54,6 @@ const ProfileScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        {/* BUG #12: styles swapped — department style on name, name style on department */}
         <Text style={styles.department}>{user?.name}</Text>
         <Text style={styles.name}>{user?.department}</Text>
         <Text style={styles.email}>{user?.email}</Text>

@@ -28,7 +28,7 @@ const HomeScreen = ({ navigation }) => {
 
   const requestLocationPermission = async () => {
     if (Platform.OS === 'android') {
-      PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
     }
     const location = await getLocation();
     return location;
@@ -39,15 +39,7 @@ const HomeScreen = ({ navigation }) => {
     const location = await requestLocationPermission();
     setLocationLoading(false);
 
-    const { db, auth } = require('../services/firebase');
-    const firebase = require('../services/firebase').default;
-    await db.collection('attendance').add({
-      uid: auth.currentUser?.uid,
-      type: 'in',
-      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-      location,
-      notes,
-    });
+    dispatch(checkIn(location, notes));
     setNotes('');
   };
 
@@ -73,11 +65,10 @@ const HomeScreen = ({ navigation }) => {
         onChangeText={setNotes}
       />
 
-      {/* BUG #3: disabled when !isCheckedIn — should be disabled when isCheckedIn */}
       <TouchableOpacity
-        style={[styles.button, !isCheckedIn && styles.buttonDisabled]}
+        style={[styles.button, locationLoading && styles.buttonDisabled]}
         onPress={isCheckedIn ? handleCheckOut : handleCheckIn}
-        disabled={!isCheckedIn}
+        disabled={locationLoading}
       >
         <Text style={styles.buttonText}>
           {locationLoading ? 'Getting location...' : isCheckedIn ? 'Check Out' : 'Check In'}

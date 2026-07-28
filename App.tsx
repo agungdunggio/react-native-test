@@ -7,7 +7,8 @@ import ReduxThunk from 'redux-thunk';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import rootReducer from './src/reducers/index';
-import { auth } from './src/services/firebase';
+import { auth, db } from './src/services/firebase';
+import { loginSuccess } from './src/actions/authActions';
 
 import LoginScreen from './src/views/LoginScreen';
 import HomeScreen from './src/views/HomeScreen';
@@ -31,8 +32,16 @@ const App = () => {
       setLoading(false);
     }, 5000);
     try {
-      unsubscribe = auth.onAuthStateChanged((u) => {
+      unsubscribe = auth.onAuthStateChanged(async (u) => {
         clearTimeout(t);
+        if (u) {
+          try {
+            const userDoc = await db.collection('users').doc(u.uid).get();
+            store.dispatch(loginSuccess({ uid: u.uid, email: u.email, ...userDoc.data() }));
+          } catch (e) {
+            console.warn('[firebase] user profile load failed', e);
+          }
+        }
         setUser(u);
         setLoading(false);
       });

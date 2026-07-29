@@ -19,5 +19,5 @@ export const logoutAction = () => async (dispatch) => {
 };
 
 export const setRememberMe = (value) => (dispatch) => {
-  dispatch({ type: CLEAR_USER });
+  dispatch({ type: SET_REMEMBER_ME, payload: value });
 };

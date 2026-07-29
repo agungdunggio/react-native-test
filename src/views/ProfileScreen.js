@@ -4,39 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchRecords } from '../actions/attendanceActions';
 import { logoutAction } from '../actions/authActions';
 import Colors from '../constants/Colors';
-
-const calculateOvertime = (records) => {
-  const ins = records.filter((r) => r.type === 'in');
-  const usedOutIndices = new Set();
-  const sortedOuts = records
-    .filter((r) => r.type === 'out')
-    .map((r, i) => ({ ...r, _idx: i }));
-
-  let totalOvertimeHours = 0;
-
-  ins.forEach((inRecord) => {
-    if (!inRecord.timestamp?.toDate) return;
-    const inTime = inRecord.timestamp.toDate();
-
-    const matchIdx = sortedOuts.findIndex(
-      (o, i) =>
-        !usedOutIndices.has(i) &&
-        o.timestamp?.toDate &&
-        o.timestamp.toDate() > inTime
-    );
-    if (matchIdx === -1) return;
-
-    usedOutIndices.add(matchIdx);
-    const outTime = sortedOuts[matchIdx].timestamp.toDate();
-    const workedHours = (outTime - inTime) / 3600000;
-
-    if (workedHours > 8) {
-      totalOvertimeHours += Math.ceil(workedHours - 8);
-    }
-  });
-
-  return totalOvertimeHours;
-};
+import calculateOvertime from '../utils/overtime';
 
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();

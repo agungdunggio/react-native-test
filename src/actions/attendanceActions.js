@@ -22,16 +22,20 @@ export const fetchTodayStatus = () => async (dispatch) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const snapshot = await db
-    .collection('attendance')
-    .where('uid', '==', uid)
-    .where('timestamp', '>=', firebase.firestore.Timestamp.fromDate(today))
-    .orderBy('timestamp', 'desc')
-    .limit(1)
-    .get();
+  try {
+    const snapshot = await db
+      .collection('attendance')
+      .where('uid', '==', uid)
+      .where('timestamp', '>=', firebase.firestore.Timestamp.fromDate(today))
+      .orderBy('timestamp', 'desc')
+      .limit(1)
+      .get();
 
-  if (!snapshot.empty) {
-    dispatch(setTodayStatus(snapshot.docs[0].data().type));
+    if (!snapshot.empty) {
+      dispatch(setTodayStatus(snapshot.docs[0].data().type));
+    }
+  } catch (e) {
+    console.warn('[attendance] fetchTodayStatus failed', e?.message || e);
   }
 };
 
@@ -41,19 +45,25 @@ export const fetchRecords = () => async (dispatch) => {
 
   dispatch({ type: SET_LOADING, payload: true });
 
-  const snapshot = await db
-    .collection('attendance')
-    .where('uid', '==', uid)
-    .orderBy('timestamp', 'desc')
-    .get();
+  try {
+    const snapshot = await db
+      .collection('attendance')
+      .where('uid', '==', uid)
+      .orderBy('timestamp', 'desc')
+      .get();
 
-  const records = snapshot.docs.map((doc) => ({
-    docId: doc.id,
-    ...doc.data(),
-  }));
+    const records = snapshot.docs.map((doc) => ({
+      docId: doc.id,
+      ...doc.data(),
+    }));
 
-  dispatch(setRecords(records));
-  dispatch({ type: SET_LOADING, payload: false });
+    dispatch(setRecords(records));
+  } catch (e) {
+    console.warn('[attendance] fetchRecords failed', e?.message || e);
+    dispatch(setRecords([]));
+  } finally {
+    dispatch({ type: SET_LOADING, payload: false });
+  }
 };
 
 export const checkIn = (location, notes) => async (dispatch) => {

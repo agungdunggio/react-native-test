@@ -8,7 +8,7 @@ const DetailScreen = ({ route }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const recordId = route.params?.record_id;
+    const recordId = route.params?.recordId;
 
     if (!recordId) {
       setLoading(false);
@@ -41,9 +41,9 @@ const DetailScreen = ({ route }) => {
       <Text style={styles.value}>{record.type === 'in' ? 'Check In' : 'Check Out'}</Text>
 
       <Text style={styles.label}>Timestamp</Text>
-      {/* BUG #9: record.timestamp is a Firestore Timestamp object, not a string.
-          This throws "Objects are not valid as a React child". */}
-      <Text style={styles.value}>{record.timestamp}</Text>
+      <Text style={styles.value}>
+        {record.timestamp?.toDate ? record.timestamp.toDate().toLocaleString() : '—'}
+      </Text>
 
       <Text style={styles.label}>Location</Text>
       <Text style={styles.value}>

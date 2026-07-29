@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, PermissionsAndroid, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  TextInput,
+  PermissionsAndroid,
+  Platform,
+  Alert,
+} from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import Geolocation from 'react-native-geolocation-service';
 import { fetchTodayStatus, checkIn, checkOut } from '../actions/attendanceActions';
@@ -28,27 +37,38 @@ const HomeScreen = ({ navigation }) => {
 
   const requestLocationPermission = async () => {
     if (Platform.OS === 'android') {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+      const result = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+      );
+      if (result !== PermissionsAndroid.RESULTS.GRANTED) return null;
     }
-    const location = await getLocation();
-    return location;
+    return getLocation();
   };
 
   const handleCheckIn = async () => {
     setLocationLoading(true);
     const location = await requestLocationPermission();
+    if (!location) {
+      setLocationLoading(false);
+      Alert.alert('Location required', 'Please grant location permission to check in.');
+      return;
+    }
+    const saved = await dispatch(checkIn(location, notes));
     setLocationLoading(false);
-
-    dispatch(checkIn(location, notes));
-    setNotes('');
+    if (saved) setNotes('');
   };
 
   const handleCheckOut = async () => {
     setLocationLoading(true);
     const location = await requestLocationPermission();
+    if (!location) {
+      setLocationLoading(false);
+      Alert.alert('Location required', 'Please grant location permission to check out.');
+      return;
+    }
+    const saved = await dispatch(checkOut(location, notes));
     setLocationLoading(false);
-    dispatch(checkOut(location, notes));
-    setNotes('');
+    if (saved) setNotes('');
   };
 
   return (

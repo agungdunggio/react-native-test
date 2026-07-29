@@ -68,24 +68,36 @@ export const fetchRecords = () => async (dispatch) => {
 
 export const checkIn = (location, notes) => async (dispatch) => {
   const uid = auth.currentUser?.uid;
-  await db.collection('attendance').add({
-    uid,
-    type: 'in',
-    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-    location,
-    notes,
-  });
-  dispatch(setTodayStatus('in'));
+  try {
+    await db.collection('attendance').add({
+      uid,
+      type: 'in',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      location,
+      notes,
+    });
+    dispatch(setTodayStatus('in'));
+    return true;
+  } catch (e) {
+    console.warn('[attendance] checkIn failed', e?.message || e);
+    return false;
+  }
 };
 
 export const checkOut = (location, notes) => async (dispatch) => {
   const uid = auth.currentUser?.uid;
-  await db.collection('attendance').add({
-    uid,
-    type: 'out',
-    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-    location,
-    notes,
-  });
-  dispatch(setTodayStatus('out'));
+  try {
+    await db.collection('attendance').add({
+      uid,
+      type: 'out',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      location,
+      notes,
+    });
+    dispatch(setTodayStatus('out'));
+    return true;
+  } catch (e) {
+    console.warn('[attendance] checkOut failed', e?.message || e);
+    return false;
+  }
 };

@@ -1,4 +1,5 @@
 import { SET_TODAY_STATUS, SET_RECORDS, SET_LOADING } from '../actions/attendanceActions';
+import { CLEAR_USER } from '../actions/authActions';
 
 const initState = {
   todayStatus: null,
@@ -14,6 +15,8 @@ export default (state = initState, action) => {
       return { ...state, records: action.payload };
     case SET_LOADING:
       return { ...state, loading: action.payload };
+    case CLEAR_USER:
+      return { ...initState };
     default:
       return state;
   }

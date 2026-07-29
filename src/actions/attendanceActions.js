@@ -79,6 +79,10 @@ export const fetchRecords = () => async (dispatch) => {
 
 export const checkIn = (location, notes) => async (dispatch) => {
   const uid = auth.currentUser?.uid;
+  if (!uid) {
+    console.warn('[attendance] checkIn skipped: no authenticated user');
+    return false;
+  }
   try {
     await db.collection('attendance').add({
       uid,
@@ -98,6 +102,10 @@ export const checkIn = (location, notes) => async (dispatch) => {
 
 export const checkOut = (location, notes) => async (dispatch) => {
   const uid = auth.currentUser?.uid;
+  if (!uid) {
+    console.warn('[attendance] checkOut skipped: no authenticated user');
+    return false;
+  }
   try {
     await db.collection('attendance').add({
       uid,

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -14,7 +15,7 @@ import Geolocation from 'react-native-geolocation-service';
 import { fetchTodayStatus, retryTodayStatus, checkIn, checkOut } from '../actions/attendanceActions';
 import Colors from '../constants/Colors';
 
-const HomeScreen = ({ navigation }) => {
+const HomeScreen = () => {
   const dispatch = useDispatch();
   const todayStatus = useSelector((state) => state.attendance.todayStatus);
   const statusLoading = useSelector((state) => state.attendance.statusLoading);
@@ -24,9 +25,16 @@ const HomeScreen = ({ navigation }) => {
   const [notes, setNotes] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      dispatch(fetchTodayStatus());
+    }, [dispatch])
+  );
+
   useEffect(() => {
-    dispatch(fetchTodayStatus());
-  }, []);
+    const timer = setInterval(() => dispatch(fetchTodayStatus()), 60000);
+    return () => clearInterval(timer);
+  }, [dispatch]);
 
   const getLocation = () =>
     new Promise((resolve) => {
@@ -55,7 +63,7 @@ const HomeScreen = ({ navigation }) => {
       Alert.alert('Location required', 'Please grant location permission to check in.');
       return;
     }
-    const saved = await dispatch(checkIn(location, notes));
+    const saved = await Promise.resolve(dispatch(checkIn(location, notes)));
     setLocationLoading(false);
     if (saved) setNotes('');
   };
@@ -68,7 +76,7 @@ const HomeScreen = ({ navigation }) => {
       Alert.alert('Location required', 'Please grant location permission to check out.');
       return;
     }
-    const saved = await dispatch(checkOut(location, notes));
+    const saved = await Promise.resolve(dispatch(checkOut(location, notes)));
     setLocationLoading(false);
     if (saved) setNotes('');
   };
@@ -111,14 +119,6 @@ const HomeScreen = ({ navigation }) => {
                 ? 'Getting location...'
                 : isCheckedIn ? 'Check Out' : 'Check In'}
         </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.linkButton} onPress={() => navigation.navigate('History')}>
-        <Text style={styles.linkText}>View History</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.linkButton} onPress={() => navigation.navigate('Profile')}>
-        <Text style={styles.linkText}>My Profile</Text>
       </TouchableOpacity>
     </View>
   );

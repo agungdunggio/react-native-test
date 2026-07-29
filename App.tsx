@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Icon } from 'react-native-elements';
 import { Provider } from 'react-redux';
 import { createStore, applyMiddleware } from 'redux';
 import ReduxThunk from 'redux-thunk';
@@ -16,9 +19,39 @@ import HomeScreen from './src/views/HomeScreen';
 import HistoryScreen from './src/views/HistoryScreen';
 import DetailScreen from './src/views/DetailScreen';
 import ProfileScreen from './src/views/ProfileScreen';
+import Colors from './src/constants/Colors';
 
 const store = createStore(rootReducer, applyMiddleware(ReduxThunk));
 const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+const TAB_ICONS = { Home: 'home', History: 'history', Profile: 'person' };
+
+const MainTabs = () => (
+  <Tab.Navigator
+    screenOptions={({ route }) => ({
+      headerShown: true,
+      headerStyle: { backgroundColor: 'white' },
+      headerTintColor: Colors.primary,
+      headerShadowVisible: false,
+      tabBarActiveTintColor: Colors.primary,
+      tabBarInactiveTintColor: Colors.greyLight,
+      tabBarStyle: {
+        backgroundColor: 'white',
+        borderTopColor: 'white',
+        elevation: 0,
+        shadowColor: 'transparent',
+      },
+      tabBarIcon: ({ color, size }) => (
+        <Icon name={TAB_ICONS[route.name]} type="material" size={size} color={color} />
+      ),
+    })}
+  >
+    <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Attendance' }} />
+    <Tab.Screen name="History" component={HistoryScreen} options={{ title: 'My History' }} />
+    <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+  </Tab.Navigator>
+);
 
 const App = () => {
   const [user, setUser] = useState(null);
@@ -72,14 +105,19 @@ const App = () => {
   return (
     <SafeAreaProvider>
       <Provider store={store}>
+        <StatusBar backgroundColor="white" barStyle="dark-content" />
         <NavigationContainer>
-          <Stack.Navigator>
+          <Stack.Navigator
+            screenOptions={{
+              headerStyle: { backgroundColor: 'white' },
+              headerTintColor: Colors.primary,
+              headerShadowVisible: false,
+            }}
+          >
             {user ? (
               <>
-                <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Attendance' }} />
-                <Stack.Screen name="History" component={HistoryScreen} options={{ title: 'My History' }} />
+                <Stack.Screen name="Home" component={MainTabs} options={{ headerShown: false }} />
                 <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Record Detail' }} />
-                <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
               </>
             ) : (
               <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />

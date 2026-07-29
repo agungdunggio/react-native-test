@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, Switch,
   StyleSheet, Alert,
 } from 'react-native';
 import { useDispatch } from 'react-redux';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import StorageKey from '../constants/StorageKey';
 import { auth, db } from '../services/firebase';
 import { loginSuccess, setRememberMe } from '../actions/authActions';
 import Colors from '../constants/Colors';
@@ -15,8 +17,19 @@ const LoginScreen = () => {
   const [rememberMe, setRememberMeLocal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(StorageKey.KEY_REMEMBER_ME).then((value) => {
+      const enabled = value === 'true';
+      setRememberMeLocal(enabled);
+      dispatch(setRememberMe(enabled));
+    });
+  }, [dispatch]);
 
   const handleLogin = async () => {
+    if (submitting) return;
+    setSubmitting(true);
     setErrorMessage('');
     setSuccessMessage('');
     try {
@@ -28,6 +41,8 @@ const LoginScreen = () => {
       setSuccessMessage('Login successful!');
     } catch (err) {
       setErrorMessage(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -65,8 +80,12 @@ const LoginScreen = () => {
       {!!errorMessage && <Text style={styles.error}>{errorMessage}</Text>}
       {!!successMessage && <Text style={styles.success}>{successMessage}</Text>}
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Login</Text>
+      <TouchableOpacity
+        style={[styles.button, submitting && styles.buttonDisabled]}
+        onPress={handleLogin}
+        disabled={submitting}
+      >
+        <Text style={styles.buttonText}>{submitting ? 'Logging in...' : 'Login'}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -81,6 +100,7 @@ const styles = StyleSheet.create({
   error: { color: Colors.error, marginBottom: 12, textAlign: 'center' },
   success: { color: 'green', marginBottom: 12, textAlign: 'center' },
   button: { backgroundColor: Colors.primary, borderRadius: 8, padding: 14, alignItems: 'center' },
+  buttonDisabled: { backgroundColor: Colors.greyLight },
   buttonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
 });
 

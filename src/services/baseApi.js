@@ -45,9 +45,12 @@ export const get = async (route, body) => {
 }
 
 export const getErrorMessage = (err) => {
-    if (err.response) {
-        const errorData = err.response.data;
-        const errorMessage = errorData.error.errors[0].message
+    if (err?.response) {
+        const errorData = err.response.data || {};
+        const errorMessage = errorData?.error?.errors?.[0]?.message
+            || errorData?.message
+            || err.message
+            || translate('internal_server_error');
         switch (errorMessage) {
             case "Unauthenticated":
                 throw Error("Data Anda Belum Terdaftar");

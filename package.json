@@ -5,12 +5,13 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "start": "react-native start",
+    "start": "NODE_OPTIONS=--openssl-legacy-provider react-native start",
     "test": "jest",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^1.13.4",
+    "@react-navigation/bottom-tabs": "^6.6.1",
     "@react-navigation/native": "^6.0.0-next.9",
     "@react-navigation/native-stack": "^6.0.0-next.9",
     "@types/i18n-js": "^3.8.2",
@@ -20,6 +21,7 @@
     "react": "17.0.1",
     "react-localization": "^1.0.17",
     "react-native": "0.64.1",
+    "react-native-config": "^1.4.11",
     "react-native-elements": "^3.4.2",
     "react-native-geolocation-service": "^5.3.1",
     "react-native-gesture-handler": "^1.10.3",
@@ -33,6 +35,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.12.9",
+    "@babel/parser": "^7.29.7",
     "@babel/runtime": "^7.12.5",
     "@react-native-community/eslint-config": "^2.0.0",
     "@types/jest": "^26.0.23",
@@ -46,7 +49,8 @@
     "typescript": "^3.8.3"
   },
   "resolutions": {
-    "@types/react": "^17"
+    "@types/react": "^17",
+    "@babel/parser": "^7.23.0"
   },
   "jest": {
     "preset": "react-native",

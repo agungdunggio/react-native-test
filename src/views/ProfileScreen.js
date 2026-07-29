@@ -22,8 +22,8 @@ const ProfileScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.department}>{user?.name}</Text>
-        <Text style={styles.name}>{user?.department}</Text>
+        <Text style={styles.name}>{user?.name}</Text>
+        <Text style={styles.department}>{user?.department}</Text>
         <Text style={styles.email}>{user?.email}</Text>
       </View>
 
@@ -45,8 +45,8 @@ const ProfileScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, backgroundColor: 'white' },
   card: { backgroundColor: Colors.ligthBlue, borderRadius: 12, padding: 20, marginBottom: 24 },
-  name: { fontSize: 14, color: Colors.grey, marginTop: 4 },
-  department: { fontSize: 22, fontWeight: 'bold', color: Colors.primary },
+  department: { fontSize: 14, color: Colors.grey, marginTop: 4 },
+  name: { fontSize: 22, fontWeight: 'bold', color: Colors.primary },
   email: { fontSize: 14, color: Colors.greyDark, marginTop: 8 },
   overtimeCard: { backgroundColor: '#FFF8E1', borderRadius: 12, padding: 20, alignItems: 'center', marginBottom: 24 },
   overtimeLabel: { fontSize: 14, color: Colors.grey },

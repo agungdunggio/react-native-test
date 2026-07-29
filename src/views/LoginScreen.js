@@ -25,9 +25,9 @@ const LoginScreen = () => {
       const userData = { uid: result.user.uid, email: result.user.email, ...userDoc.data() };
       dispatch(loginSuccess(userData));
 
-      setErrorMessage('Login successful!');
+      setSuccessMessage('Login successful!');
     } catch (err) {
-      setSuccessMessage(err.message);
+      setErrorMessage(err.message);
     }
   };
 

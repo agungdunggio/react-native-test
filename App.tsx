@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import rootReducer from './src/reducers/index';
 import { auth, db } from './src/services/firebase';
 import { loginSuccess } from './src/actions/authActions';
+import { fetchRecords } from './src/actions/attendanceActions';
 
 import LoginScreen from './src/views/LoginScreen';
 import HomeScreen from './src/views/HomeScreen';
@@ -31,19 +32,29 @@ const App = () => {
       console.warn('[firebase] auth onAuthStateChanged timed out');
       setLoading(false);
     }, 5000);
+    let authGeneration = 0;
     try {
-      unsubscribe = auth.onAuthStateChanged(async (u) => {
+      unsubscribe = auth.onAuthStateChanged((u) => {
+        const generation = ++authGeneration;
         clearTimeout(t);
-        if (u) {
-          try {
-            const userDoc = await db.collection('users').doc(u.uid).get();
-            store.dispatch(loginSuccess({ uid: u.uid, email: u.email, ...userDoc.data() }));
-          } catch (e) {
-            console.warn('[firebase] user profile load failed', e);
-          }
-        }
         setUser(u);
         setLoading(false);
+
+        if (u) {
+          // ponytail: profile + records load in background so a slow Firestore
+          // read never blanks/flickers the authenticated UI. Drop the async
+          // wrapper if the app ever needs to block on full profile availability.
+          (async () => {
+            try {
+              const userDoc = await db.collection('users').doc(u.uid).get();
+              if (generation !== authGeneration) return;
+              store.dispatch(loginSuccess({ uid: u.uid, email: u.email, ...userDoc.data() }));
+              store.dispatch(fetchRecords());
+            } catch (e) {
+              console.warn('[firebase] user profile load failed', e);
+            }
+          })();
+        }
       });
     } catch (e) {
       clearTimeout(t);

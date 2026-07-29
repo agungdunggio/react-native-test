@@ -11,12 +11,14 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import Geolocation from 'react-native-geolocation-service';
-import { fetchTodayStatus, checkIn, checkOut } from '../actions/attendanceActions';
+import { fetchTodayStatus, retryTodayStatus, checkIn, checkOut } from '../actions/attendanceActions';
 import Colors from '../constants/Colors';
 
 const HomeScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const todayStatus = useSelector((state) => state.attendance.todayStatus);
+  const statusLoading = useSelector((state) => state.attendance.statusLoading);
+  const statusError = useSelector((state) => state.attendance.statusError);
   const user = useSelector((state) => state.auth.user);
   const isCheckedIn = todayStatus === 'in';
   const [notes, setNotes] = useState('');
@@ -75,8 +77,18 @@ const HomeScreen = ({ navigation }) => {
     <View style={styles.container}>
       <Text style={styles.greeting}>Hello, {user?.name || 'Employee'}</Text>
       <Text style={styles.status}>
-        Today: {todayStatus ? `Checked ${todayStatus}` : 'Not checked in'}
+        {statusLoading
+          ? 'Loading today status...'
+          : statusError
+            ? 'Unable to load today status'
+            : `Today: ${todayStatus ? `Checked ${todayStatus}` : 'Not checked in'}`}
       </Text>
+
+      {statusError ? (
+        <TouchableOpacity style={styles.linkButton} onPress={() => dispatch(retryTodayStatus())}>
+          <Text style={styles.linkText}>Retry</Text>
+        </TouchableOpacity>
+      ) : null}
 
       <TextInput
         style={styles.input}
@@ -86,12 +98,18 @@ const HomeScreen = ({ navigation }) => {
       />
 
       <TouchableOpacity
-        style={[styles.button, locationLoading && styles.buttonDisabled]}
+        style={[styles.button, (locationLoading || statusLoading || statusError) && styles.buttonDisabled]}
         onPress={isCheckedIn ? handleCheckOut : handleCheckIn}
-        disabled={locationLoading}
+        disabled={locationLoading || statusLoading || statusError}
       >
         <Text style={styles.buttonText}>
-          {locationLoading ? 'Getting location...' : isCheckedIn ? 'Check Out' : 'Check In'}
+          {statusLoading
+            ? 'Loading status...'
+            : statusError
+              ? 'Tap Retry above'
+              : locationLoading
+                ? 'Getting location...'
+                : isCheckedIn ? 'Check Out' : 'Check In'}
         </Text>
       </TouchableOpacity>
 
@@ -114,8 +132,8 @@ const styles = StyleSheet.create({
   button: { backgroundColor: Colors.primary, borderRadius: 8, padding: 14, alignItems: 'center', marginBottom: 16 },
   buttonDisabled: { backgroundColor: Colors.greyLight },
   buttonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
-  linkButton: { padding: 12, alignItems: 'center' },
-  linkText: { color: Colors.accent, fontSize: 16 },
+  linkButton: { alignSelf: 'center', marginTop: 8, padding: 12, alignItems: 'center' },
+  linkText: { color: Colors.accent, fontSize: 16, fontWeight: 'bold' },
 });
 
 export default HomeScreen;

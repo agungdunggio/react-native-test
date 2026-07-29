@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchRecords } from '../actions/attendanceActions';
 import { logoutAction } from '../actions/authActions';
 import Colors from '../constants/Colors';
 import calculateOvertime from '../utils/overtime';
@@ -12,10 +11,8 @@ const ProfileScreen = ({ navigation }) => {
   const user = useSelector((state) => state.auth.user);
 
   const records = useSelector((state) => state.attendance.records);
-
-  useEffect(() => {
-    dispatch(fetchRecords());
-  }, []);
+  const recordsLoading = useSelector((state) => state.attendance.loading);
+  const recordsError = useSelector((state) => state.attendance.recordsError);
 
   const overtimeHours = calculateOvertime(records);
 
@@ -29,7 +26,9 @@ const ProfileScreen = ({ navigation }) => {
 
       <View style={styles.overtimeCard}>
         <Text style={styles.overtimeLabel}>Overtime This Month</Text>
-        <Text style={styles.overtimeValue}>{overtimeHours}h</Text>
+        <Text style={styles.overtimeValue}>
+          {recordsLoading ? '—' : recordsError ? 'Unavailable' : `${overtimeHours}h`}
+        </Text>
       </View>
 
       <TouchableOpacity

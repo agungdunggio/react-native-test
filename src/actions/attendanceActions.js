@@ -4,6 +4,9 @@ import firebase from '../services/firebase';
 export const SET_TODAY_STATUS = 'SET_TODAY_STATUS';
 export const SET_RECORDS = 'SET_RECORDS';
 export const SET_LOADING = 'SET_LOADING';
+export const SET_STATUS_LOADING = 'SET_STATUS_LOADING';
+export const SET_STATUS_ERROR = 'SET_STATUS_ERROR';
+export const SET_RECORDS_ERROR = 'SET_RECORDS_ERROR';
 
 export const setTodayStatus = (status) => ({
   type: SET_TODAY_STATUS,
@@ -19,6 +22,9 @@ export const fetchTodayStatus = () => async (dispatch) => {
   const uid = auth.currentUser?.uid;
   if (!uid) return;
 
+  dispatch({ type: SET_STATUS_LOADING, payload: true });
+  dispatch({ type: SET_STATUS_ERROR, payload: false });
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -31,19 +37,24 @@ export const fetchTodayStatus = () => async (dispatch) => {
       .limit(1)
       .get();
 
-    if (!snapshot.empty) {
-      dispatch(setTodayStatus(snapshot.docs[0].data().type));
-    }
+    dispatch(setTodayStatus(snapshot.empty ? null : snapshot.docs[0].data().type));
   } catch (e) {
     console.warn('[attendance] fetchTodayStatus failed', e?.message || e);
+    dispatch({ type: SET_STATUS_ERROR, payload: true });
+  } finally {
+    dispatch({ type: SET_STATUS_LOADING, payload: false });
   }
 };
+
+export const retryTodayStatus = () => fetchTodayStatus();
+export const retryFetchRecords = () => fetchRecords();
 
 export const fetchRecords = () => async (dispatch) => {
   const uid = auth.currentUser?.uid;
   if (!uid) return;
 
   dispatch({ type: SET_LOADING, payload: true });
+  dispatch({ type: SET_RECORDS_ERROR, payload: false });
 
   try {
     const snapshot = await db
@@ -60,7 +71,7 @@ export const fetchRecords = () => async (dispatch) => {
     dispatch(setRecords(records));
   } catch (e) {
     console.warn('[attendance] fetchRecords failed', e?.message || e);
-    dispatch(setRecords([]));
+    dispatch({ type: SET_RECORDS_ERROR, payload: true });
   } finally {
     dispatch({ type: SET_LOADING, payload: false });
   }
@@ -77,6 +88,7 @@ export const checkIn = (location, notes) => async (dispatch) => {
       notes,
     });
     dispatch(setTodayStatus('in'));
+    dispatch(fetchRecords());
     return true;
   } catch (e) {
     console.warn('[attendance] checkIn failed', e?.message || e);
@@ -95,6 +107,7 @@ export const checkOut = (location, notes) => async (dispatch) => {
       notes,
     });
     dispatch(setTodayStatus('out'));
+    dispatch(fetchRecords());
     return true;
   } catch (e) {
     console.warn('[attendance] checkOut failed', e?.message || e);

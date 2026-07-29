@@ -1,21 +1,15 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { Icon } from 'react-native-elements';
-import { auth } from '../services/firebase';
-import { fetchRecords } from '../actions/attendanceActions';
+import { retryFetchRecords } from '../actions/attendanceActions';
 import Colors from '../constants/Colors';
 
 const HistoryScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const records = useSelector((state) => state.attendance.records);
   const loading = useSelector((state) => state.attendance.loading);
-
-  useEffect(() => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    dispatch(fetchRecords());
-  }, []);
+  const recordsError = useSelector((state) => state.attendance.recordsError);
 
   const formatDate = (timestamp) => {
     if (!timestamp?.toDate) return 'Unknown';
@@ -49,13 +43,25 @@ const HistoryScreen = ({ navigation }) => {
 
   if (loading) return <ActivityIndicator style={{ flex: 1 }} />;
 
+  const renderEmpty = () =>
+    recordsError ? (
+      <View style={styles.emptyWrap}>
+        <Text style={styles.empty}>Unable to load records.</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={() => dispatch(retryFetchRecords())}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    ) : (
+      <Text style={styles.empty}>No records found.</Text>
+    );
+
   return (
     <View style={styles.container}>
       <FlatList
-        data={records}
+        data={recordsError ? [] : records}
         renderItem={renderItem}
         keyExtractor={(item) => item.docId}
-        ListEmptyComponent={<Text style={styles.empty}>No records found.</Text>}
+        ListEmptyComponent={renderEmpty()}
       />
     </View>
   );
@@ -82,7 +88,10 @@ const styles = StyleSheet.create({
   content: { flex: 1, marginLeft: 12 },
   type: { fontSize: 16, fontWeight: 'bold', color: Colors.primary },
   date: { fontSize: 14, color: Colors.grey, marginTop: 4 },
-  empty: { textAlign: 'center', marginTop: 48, color: Colors.greyLight, fontSize: 16 },
+  emptyWrap: { alignItems: 'center', marginTop: 48 },
+  empty: { textAlign: 'center', color: Colors.greyLight, fontSize: 16 },
+  retryButton: { padding: 12, marginTop: 8 },
+  retryText: { color: Colors.accent, fontSize: 16, fontWeight: 'bold' },
 });
 
 export default HistoryScreen;
